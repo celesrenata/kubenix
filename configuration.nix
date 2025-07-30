@@ -7,10 +7,30 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      
+      # IPEX modules
+      (import ./modules/nixos/ipex.nix)
+      (import ./modules/nixos/ollama-ipex.nix)
     ];
 
   # Enable Flakes.
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
+  # IPEX Configuration
+  services.ipex = {
+    enable = true;
+    autoDetectHardware = true;
+    devices = [ "gpu" "cpu" ];
+    optimization = "performance";
+  };
+  
+  # Ollama with IPEX acceleration
+  services.ollama-ipex = {
+    enable = true;
+    host = "0.0.0.0";  # Allow network access
+    port = 11434;
+    acceleration = "auto";
+  };
 
   # Udev rules.
   hardware.uinput.enable = true;
